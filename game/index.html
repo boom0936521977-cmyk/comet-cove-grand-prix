@@ -720,11 +720,18 @@ cv.addEventListener('mousedown',e=>{
   }else if(state==='finish'){
     if(mouse.x>W/2-170&&mouse.x<W/2+170&&mouse.y>540&&mouse.y<606)startRace();
   }else if(state==='race'){
-    /* a quick click fires the item; holding drives */
-    if(player().item&&mouse.y<H-110)useItem(player());
+    /* holding drives; the item fires on release of a quick click (below),
+       so mouse-only drivers can hold to accelerate without spending it */
+    mouse.downAt=performance.now();mouse.downX=mouse.x;mouse.downY=mouse.y;
   }
 });
-addEventListener('mouseup',()=>{mouse.down=false;});
+addEventListener('mouseup',()=>{
+  if(mouse.down&&state==='race'&&mouse.downAt&&performance.now()-mouse.downAt<260&&
+     Math.hypot(mouse.x-mouse.downX,mouse.y-mouse.downY)<14&&mouse.y<H-110){
+    useItem(player());
+  }
+  mouse.down=false;mouse.downAt=0;
+});
 function fit(){
   const s=Math.min(innerWidth/W,innerHeight/H);
   cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px';
